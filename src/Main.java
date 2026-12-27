@@ -29,6 +29,20 @@ public class Main {
             StdOut.println(names[v] + ": " + in[v]);
         }
         kahn(g, names);
+        StdOut.println("--- DFS topological sort ---");
+        Topological topological = new Topological(g);
+        if (topological.hasOrder()) {
+            for (int v : topological.order()) {
+                StdOut.println(names[v]);
+            }
+        } else {
+            DirectedCycle finder = new DirectedCycle(g);
+            StdOut.println("Courses in the cycle:");
+            for (int v : finder.cycle()) {
+                StdOut.println(names[v]);
+            }
+        }
+
     }
     static int[] indegrees(Digraph g) {
         int[] indegree = new int[g.V()];
