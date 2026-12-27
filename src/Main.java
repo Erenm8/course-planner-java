@@ -42,8 +42,9 @@ public class Main {
                 StdOut.println(names[v]);
             }
         }
+        benchmark();
         while (true) {
-            StdOut.println("\n1) Show prerequisites  2) Eligible courses  0) Exit");
+            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  0) Exit");
             if (StdIn.isEmpty()) break;
             String choice = StdIn.readString();
             if (choice.equals("0")) break;
@@ -80,6 +81,21 @@ public class Main {
                 StdOut.println("You can take:");
                 for (int v = 0; v < g.V(); v++) {
                     if (!done[v] && !blocked[v]) StdOut.println(names[v]);
+                }
+            }
+            if (choice.equals("3")) {
+                StdOut.println("Prerequisite and course:");
+                String a = StdIn.readString();
+                String b = StdIn.readString();
+                if (!ids.contains(a) || !ids.contains(b)) {
+                    StdOut.println("Unknown course!");
+                    continue;
+                }
+                g.addEdge(ids.get(a), ids.get(b));
+                if (new DirectedCycle(g).hasCycle()) {
+                    StdOut.println("Warning: this creates a cycle!");
+                } else {
+                    StdOut.println("Added.");
                 }
             }
         }
@@ -120,6 +136,39 @@ public class Main {
         }
         if (taken < g.V()) {
             StdOut.println("Cycle detected!");
+        }
+    }
+    static void kahnSilent(Digraph g) {
+        int[] in = indegrees(g);
+        Queue<Integer> queue = new Queue<>();
+        for (int v = 0; v < g.V(); v++) {
+            if (in[v] == 0) queue.enqueue(v);
+        }
+        while (!queue.isEmpty()) {
+            int v = queue.dequeue();
+            for (int w : g.adj(v)) {
+                in[w]--;
+                if (in[w] == 0) queue.enqueue(w);
+            }
+        }
+    }
+
+    static void benchmark() {
+        int[] sizes = {1000, 10000, 100000};
+        for (int n : sizes) {
+            Digraph d = new Digraph(n);
+            for (int i = 0; i < 2 * n; i++) {
+                int a = StdRandom.uniformInt(n - 1);
+                int b = StdRandom.uniformInt(a + 1, n);
+                d.addEdge(a, b);
+            }
+            long t0 = System.nanoTime();
+            for (int r = 0; r < 20; r++) kahnSilent(d);
+            long t1 = System.nanoTime();
+            for (int r = 0; r < 20; r++) new Topological(d);
+            long t2 = System.nanoTime();
+            StdOut.println("V=" + n + "  Kahn ms: " + (t1 - t0) / 20e6
+                    + "  DFS ms: " + (t2 - t1) / 20e6);
         }
     }
 }
