@@ -44,7 +44,7 @@ public class Main {
         }
         benchmark();
         while (true) {
-            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  0) Exit");
+            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  4) Remove prerequisite  0) Exit");
             if (StdIn.isEmpty()) break;
             String choice = StdIn.readString();
             if (choice.equals("0")) break;
@@ -97,6 +97,23 @@ public class Main {
                 } else {
                     StdOut.println("Added.");
                 }
+            }
+            if (choice.equals("4")) {
+                StdOut.println("Prerequisite and course to remove:");
+                String a = StdIn.readString();
+                String b = StdIn.readString();
+                if (!ids.contains(a) || !ids.contains(b)) {
+                    StdOut.println("Unknown course!");
+                    continue;
+                }
+                Digraph copy = new Digraph(g.V());
+                for (int v = 0; v < g.V(); v++) {
+                    for (int w : g.adj(v)) {
+                        if (v != ids.get(a) || w != ids.get(b)) copy.addEdge(v, w);
+                    }
+                }
+                StdOut.println(copy.E() < g.E() ? "Removed." : "No such prerequisite.");
+                g = copy;
             }
         }
     }
