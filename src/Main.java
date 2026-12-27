@@ -44,7 +44,7 @@ public class Main {
         }
         benchmark();
         while (true) {
-            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  4) Remove prerequisite  0) Exit");
+            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  4) Remove prerequisite  5) Add course  6) Remove course  0) Exit");
             if (StdIn.isEmpty()) break;
             String choice = StdIn.readString();
             if (choice.equals("0")) break;
@@ -115,6 +115,49 @@ public class Main {
                 StdOut.println(copy.E() < g.E() ? "Removed." : "No such prerequisite.");
                 g = copy;
             }
+            if (choice.equals("5")) {
+                StdOut.println("New course name:");
+                String name = StdIn.readString();
+                if (ids.contains(name) || count == names.length) {
+                    StdOut.println("Cannot add this course!");
+                    continue;
+                }
+                names[count] = name;
+                ids.put(name, count);
+                count++;
+                Digraph bigger = new Digraph(count);
+                for (int v = 0; v < g.V(); v++) {
+                    for (int w : g.adj(v)) bigger.addEdge(v, w);
+                }
+                g = bigger;
+                StdOut.println("Course added.");
+            }
+            if (choice.equals("6")) {
+                StdOut.println("Course to remove:");
+                String name = StdIn.readString();
+                if (!ids.contains(name)) {
+                    StdOut.println("Unknown course!");
+                    continue;
+                }
+                int r = ids.get(name);
+                ids.delete(name);
+                for (int v = r; v < count - 1; v++) {
+                    names[v] = names[v + 1];
+                    ids.put(names[v], v);
+                }
+                count--;
+                Digraph smaller = new Digraph(count);
+                for (int v = 0; v < g.V(); v++) {
+                    for (int w : g.adj(v)) {
+                        if (v != r && w != r) {
+                            smaller.addEdge(v > r ? v - 1 : v, w > r ? w - 1 : w);
+                        }
+                    }
+                }
+                g = smaller;
+                StdOut.println("Course removed.");
+            }
+
         }
     }
     static int[] indegrees(Digraph g) {
