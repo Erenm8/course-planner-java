@@ -42,7 +42,47 @@ public class Main {
                 StdOut.println(names[v]);
             }
         }
-
+        while (true) {
+            StdOut.println("\n1) Show prerequisites  2) Eligible courses  0) Exit");
+            if (StdIn.isEmpty()) break;
+            String choice = StdIn.readString();
+            if (choice.equals("0")) break;
+            if (choice.equals("1")) {
+                StdOut.println("Course name:");
+                String course = StdIn.readString();
+                if (!ids.contains(course)) {
+                    StdOut.println("Unknown course!");
+                    continue;
+                }
+                for (int v = 0; v < g.V(); v++) {
+                    for (int w : g.adj(v)) {
+                        if (w == ids.get(course)) {
+                            StdOut.println(names[v]);
+                        }
+                    }
+                }
+            }
+            if (choice.equals("2")) {
+                StdOut.println("Completed courses, then type done:");
+                boolean[] done = new boolean[g.V()];
+                while (!StdIn.isEmpty()) {
+                    String c = StdIn.readString();
+                    if (c.equals("done")) break;
+                    if (ids.contains(c)) done[ids.get(c)] = true;
+                    else StdOut.println("Unknown course: " + c);
+                }
+                boolean[] blocked = new boolean[g.V()];
+                for (int v = 0; v < g.V(); v++) {
+                    if (!done[v]) {
+                        for (int w : g.adj(v)) blocked[w] = true;
+                    }
+                }
+                StdOut.println("You can take:");
+                for (int v = 0; v < g.V(); v++) {
+                    if (!done[v] && !blocked[v]) StdOut.println(names[v]);
+                }
+            }
+        }
     }
     static int[] indegrees(Digraph g) {
         int[] indegree = new int[g.V()];
