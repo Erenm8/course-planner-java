@@ -44,7 +44,7 @@ public class Main {
         }
         benchmark();
         while (true) {
-            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  4) Remove prerequisite  5) Add course  6) Remove course  0) Exit");
+            StdOut.println("\n1) Show prerequisites  2) Eligible courses  3) Add prerequisite  4) Remove prerequisite  5) Add course  6) Remove course 7) Show order 0) Exit");
             if (StdIn.isEmpty()) break;
             String choice = StdIn.readString();
             if (choice.equals("0")) break;
@@ -157,6 +157,19 @@ public class Main {
                 g = smaller;
                 StdOut.println("Course removed.");
             }
+            if (choice.equals("7")) {
+                for (int v = 0; v < g.V(); v++) {
+                    for (int w : g.adj(v)) StdOut.println(names[v] + " -> " + names[w]);
+                }
+                StdOut.println("--- Course order (Kahn) ---");
+                kahn(g, names);
+                DirectedCycle check = new DirectedCycle(g);
+                if (check.hasCycle()) {
+                    StdOut.println("Courses in the cycle:");
+                    for (int v : check.cycle()) StdOut.println(names[v]);
+                }
+            }
+
 
         }
     }
